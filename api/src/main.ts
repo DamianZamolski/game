@@ -1,4 +1,4 @@
-import { Controller, Get, Injectable, Module, OnModuleDestroy } from "@nestjs/common";
+import { Injectable, Module, OnModuleDestroy } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
@@ -19,25 +19,8 @@ class PrismaService extends PrismaClient implements OnModuleDestroy {
   }
 }
 
-@Injectable()
-class AppService {
-  getHello(): string {
-    return "Hello World!";
-  }
-}
-
-@Controller()
-class AppController {
-  constructor(private readonly appService: AppService) {}
-
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
-  }
-}
-
 @WebSocketGateway()
-class HelloGateway {
+class AppGateway {
   @SubscribeMessage("hello")
   hello(@MessageBody() name?: string): string {
     return `Hello ${name || "World"}!`;
@@ -46,8 +29,7 @@ class HelloGateway {
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true })],
-  controllers: [AppController],
-  providers: [AppService, HelloGateway, PrismaService],
+  providers: [AppGateway, PrismaService],
 })
 class AppModule {}
 
