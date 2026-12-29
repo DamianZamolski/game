@@ -1,4 +1,5 @@
-import { helloSchema } from "@game/shared";
+import { PrismaClient } from "./generated/prisma/client.js";
+import { helloSchema, type Hello } from "@game/shared";
 import {
   Injectable,
   Module,
@@ -11,7 +12,6 @@ import { NestFactory } from "@nestjs/core";
 import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { MessageBody, SubscribeMessage, WebSocketGateway, WsException } from "@nestjs/websockets";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "./generated/prisma/client.js";
 
 @Injectable()
 class PrismaService extends PrismaClient implements OnModuleDestroy {
@@ -35,7 +35,7 @@ class PrismaService extends PrismaClient implements OnModuleDestroy {
 )
 class AppGateway {
   @SubscribeMessage("hello")
-  hello(@MessageBody({ schema: helloSchema }) name?: string): string {
+  hello(@MessageBody({ schema: helloSchema }) name: Hello): string {
     return `Hello ${name || "World"}!`;
   }
 }
