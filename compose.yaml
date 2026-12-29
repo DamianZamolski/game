@@ -1,13 +1,13 @@
 services:
-  next:
+  web:
     build:
-      context: ./next
+      context: ./web
       args:
-        NEXT_PUBLIC_NEST_URL: http://localhost:4000
+        NEXT_PUBLIC_API_URL: http://localhost:4000
     ports:
       - "3000:3000"
-  nest:
-    build: ./nest
+  api:
+    build: ./api
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
     depends_on:

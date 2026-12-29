@@ -7,7 +7,7 @@ FROM base AS build
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-ARG NEXT_PUBLIC_NEST_URL
+ARG NEXT_PUBLIC_API_URL
 RUN pnpm build
 
 FROM base

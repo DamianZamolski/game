@@ -1,11 +1,11 @@
 {
-  "name": "next",
+  "name": "web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:image": "docker buildx build --load -t next .",
+    "build:image": "docker buildx build --load --tag web .",
     "start": "next start",
     "lint": "oxlint",
     "format": "oxfmt",

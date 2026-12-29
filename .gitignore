@@ -7,12 +7,12 @@ node_modules/
 !.yarn/releases
 !.yarn/versions
 
-/nest/dist
-/nest/src/generated
-/nest/build
-/next/.next/
-/next/out/
-/next/build
+/api/dist
+/api/src/generated
+/api/build
+/web/.next/
+/web/out/
+/web/build
 next-env.d.ts
 *.tsbuildinfo
 coverage/
