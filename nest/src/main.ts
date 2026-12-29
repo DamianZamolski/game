@@ -1,7 +1,23 @@
-import { Controller, Get, Injectable, Module } from "@nestjs/common";
+import { Controller, Get, Injectable, Module, OnModuleDestroy } from "@nestjs/common";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { MessageBody, SubscribeMessage, WebSocketGateway } from "@nestjs/websockets";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "./generated/prisma/client.js";
+
+@Injectable()
+class PrismaService extends PrismaClient implements OnModuleDestroy {
+  constructor(config: ConfigService) {
+    super({
+      adapter: new PrismaPg({ connectionString: config.getOrThrow<string>("DATABASE_URL") }),
+    });
+  }
+
+  async onModuleDestroy() {
+    await this.$disconnect();
+  }
+}
 
 @Injectable()
 class AppService {
@@ -29,13 +45,15 @@ class HelloGateway {
 }
 
 @Module({
+  imports: [ConfigModule.forRoot({ isGlobal: true })],
   controllers: [AppController],
-  providers: [AppService, HelloGateway],
+  providers: [AppService, HelloGateway, PrismaService],
 })
 class AppModule {}
 
 async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(AppModule, new NodeAdapter());
+  app.enableShutdownHooks();
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();

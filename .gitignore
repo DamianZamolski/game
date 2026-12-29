@@ -8,6 +8,7 @@ node_modules/
 !.yarn/versions
 
 /nest/dist
+/nest/src/generated
 /nest/build
 /next/.next/
 /next/out/
