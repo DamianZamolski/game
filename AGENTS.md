@@ -8,8 +8,8 @@ A session started in this folder loads neither app's agent files. Before working
 
 ## Running both
 
-- `docker compose up --build` runs both. Without compose, both apps default to port 3000 and next's browser code expects the nest socket.io gateway at `NEST_URL` (default `http://localhost:4000`): start nest with `PORT=4000 pnpm start:dev`.
-- `NEST_URL` is read at runtime on the server but used by the browser, so it must be a host-reachable URL; the compose hostname `http://nest:3000` only works for server-side calls.
+- `docker compose up --build` runs both. Without compose, both apps default to port 3000 and next's browser code expects the nest socket.io gateway at `NEXT_PUBLIC_NEST_URL` (default `http://localhost:4000`): start nest with `PORT=4000 pnpm start:dev`.
+- `NEXT_PUBLIC_NEST_URL` is inlined into the client bundle at build time, so compose passes it as a build arg and a change needs `--build`. The browser uses it, so it must be a host-reachable URL; the compose hostname `http://nest:3000` only works for server-side calls.
 - The nest gateway sends no CORS headers, so socket.io clients connect with `transports: ["websocket"]` (long-polling fails cross-origin), or the gateway gets a `cors` option.
 
 ## Checks
