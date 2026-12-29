@@ -1,0 +1,9 @@
+services:
+  next:
+    build: ./next
+    ports:
+      - "3000:3000"
+  nest:
+    build: ./nest
+    ports:
+      - "4000:3000"
