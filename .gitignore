@@ -10,7 +10,8 @@ node_modules/
 /api/dist
 /api/src/generated
 /api/build
-/web/.next/
+/shared/dist
+.next/
 /web/out/
 /web/build
 next-env.d.ts

@@ -1,10 +1,16 @@
 # AGENTS.md
 
-`api/` (NestJS server) and `web/` (Next.js client) share this git repo, but each has its own pnpm install: this folder is not a pnpm workspace, so run pnpm from inside the app you change.
+`api/` (NestJS server), `web/` (Next.js client) and `shared/` (`@game/shared`: Zod schemas and socket.io event types for both) form one pnpm workspace with a single lockfile at the root. Run `pnpm install` at the root and each package's scripts from inside its folder.
 
 ## Per-app context
 
 A session started in this folder loads neither app's agent files. Before working in `api/`, read `api/AGENTS.md` and the skills in `api/.agents/skills/` that match the task. Before working in `web/`, read `web/AGENTS.md`.
+
+## Shared package
+
+- api and web consume `shared/` as built `dist/` (gitignored), because api's `tsc` only compiles files under `api/src`. After cloning or editing `shared/src`, run `pnpm build` in `shared/` (`pnpm dev` watches) before building or starting api or web.
+- api imports the schemas at runtime and validates client→server payloads with `StandardSchemaValidationPipe`; web imports `shared` with `import type` only, which keeps Zod out of the browser bundle.
+- Both Dockerfiles build with the repo root as context, so their `COPY` paths start at the root.
 
 ## Running both
 
@@ -19,4 +25,4 @@ No CI, tests or git hooks exist. Before committing, run `pnpm lint`, `pnpm forma
 
 ## Gotchas
 
-- Keep api's `typescript` on 6.x even though web uses 7: `@nestjs/cli` 12 builds with `typescript ~6.0.2`.
+- Keep api's and shared's `typescript` on 6.x even though web uses 7: `@nestjs/cli` 12 builds with `typescript ~6.0.2`, and shared's `.d.ts` output must type-check under both.

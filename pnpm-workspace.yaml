@@ -1,3 +1,7 @@
+packages:
+  - api
+  - shared
+  - web
 allowBuilds:
   "@prisma/engines": true
   prisma: true

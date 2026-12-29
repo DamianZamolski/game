@@ -1,8 +1,15 @@
-import { Injectable, Module, OnModuleDestroy } from "@nestjs/common";
+import { helloSchema } from "@game/shared";
+import {
+  Injectable,
+  Module,
+  OnModuleDestroy,
+  StandardSchemaValidationPipe,
+  UsePipes,
+} from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
-import { MessageBody, SubscribeMessage, WebSocketGateway } from "@nestjs/websockets";
+import { MessageBody, SubscribeMessage, WebSocketGateway, WsException } from "@nestjs/websockets";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "./generated/prisma/client.js";
 
@@ -20,9 +27,15 @@ class PrismaService extends PrismaClient implements OnModuleDestroy {
 }
 
 @WebSocketGateway()
+// the pipe's default BadRequestException reaches socket clients as "Internal server error"
+@UsePipes(
+  new StandardSchemaValidationPipe({
+    exceptionFactory: (issues) => new WsException(issues.map((issue) => issue.message).join("; ")),
+  }),
+)
 class AppGateway {
   @SubscribeMessage("hello")
-  hello(@MessageBody() name?: string): string {
+  hello(@MessageBody({ schema: helloSchema }) name?: string): string {
     return `Hello ${name || "World"}!`;
   }
 }

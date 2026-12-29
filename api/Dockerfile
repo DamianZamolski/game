@@ -5,14 +5,15 @@ FROM base AS build
 COPY --from=ghcr.io/pnpm/pnpm:alpine /opt/pnpm /opt/pnpm
 RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
-COPY . .
-RUN pnpm build && pnpm prune --prod
+COPY api/package.json api/
+COPY shared/package.json shared/
+RUN pnpm install --frozen-lockfile --filter api...
+COPY api api
+COPY shared shared
+RUN pnpm --filter api... build && pnpm deploy --filter api --prod --legacy /prod/api
 
 FROM base
-COPY --from=build /app/package.json ./
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/dist ./dist
+COPY --from=build /prod/api ./
 EXPOSE 3000
 USER node
 CMD ["node", "dist/main.js"]
