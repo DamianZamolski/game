@@ -3,6 +3,8 @@ services:
     build: ./next
     ports:
       - "3000:3000"
+    environment:
+      NEST_URL: http://localhost:4000
   nest:
     build: ./nest
     ports:

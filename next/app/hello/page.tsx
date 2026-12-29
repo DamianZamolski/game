@@ -1,17 +1,16 @@
-"use client";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { Hello } from "./hello";
 
-import { useEffect, useState } from "react";
-import { io } from "socket.io-client";
+async function NestHello() {
+  await connection();
+  return <Hello nestUrl={process.env.NEST_URL ?? "http://localhost:4000"} />;
+}
 
-export default function Hello() {
-  const [message, setMessage] = useState("connecting…");
-
-  useEffect(() => {
-    // websocket only: the mock server sends no CORS headers, which HTTP long-polling needs
-    const socket = io("http://localhost:4000", { transports: ["websocket"] });
-    socket.emit("hello", "Next.js", setMessage);
-    return () => void socket.disconnect();
-  }, []);
-
-  return <p>{message}</p>;
+export default function Page() {
+  return (
+    <Suspense>
+      <NestHello />
+    </Suspense>
+  );
 }
