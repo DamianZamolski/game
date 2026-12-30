@@ -23,6 +23,8 @@ A session started in this folder loads neither app's agent files. Before working
 
 No CI, tests or git hooks exist. Before committing, run `pnpm lint`, `pnpm format` and `pnpm build` in the app you changed.
 
+Shared configs live at the root. Every tsconfig extends `tsconfig.base.json`, and web's `.oxlintrc.json` extends the root one. api has no oxlint or oxfmt config of its own: both tools look upward and find the root files, and web relies on that for oxfmt too. Put package-specific settings in the package's own config, and root-level `ignorePatterns` start with the package folder (`api/src/generated`). Because web's tsconfig uses `extends`, `next build` no longer adds or corrects its settings.
+
 ## Gotchas
 
 - Keep api's and shared's `typescript` on 6.x even though web uses 7: `@nestjs/cli` 12 builds with `typescript ~6.0.2`, and shared's `.d.ts` output must type-check under both.

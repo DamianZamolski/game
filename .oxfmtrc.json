@@ -1,0 +1,4 @@
+{
+  "$schema": "./api/node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [".scratch", "api/.agents", "api/src/generated"]
+}

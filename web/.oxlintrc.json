@@ -1,9 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs", "jsx-a11y", "import"],
-  "categories": {
-    "correctness": "error"
-  },
+  "extends": ["../.oxlintrc.json"],
+  "plugins": ["react", "nextjs", "jsx-a11y"],
   "rules": {
     "react/rules-of-hooks": "error"
   }
