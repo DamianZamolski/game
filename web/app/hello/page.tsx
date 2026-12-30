@@ -10,7 +10,7 @@ export default function Hello() {
   useEffect(() => {
     // websocket only: api sends no CORS headers, which HTTP long-polling needs
     const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
-      process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000",
+      process.env["NEXT_PUBLIC_API_URL"] ?? "http://localhost:4000",
       {
         transports: ["websocket"],
       },
