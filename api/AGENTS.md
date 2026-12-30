@@ -38,12 +38,12 @@ When a task depends on how the app behaves in production - an error users hit, a
 - The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
 - Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
 
-## Database: Prisma
+## Database: Drizzle
 
-Prisma 7 with the `@prisma/adapter-pg` driver adapter; keep `prisma` and `@prisma/client` on 7 (`latest` on npm is Prisma 8, a different CLI). The schema is `prisma/schema.prisma`, the CLI config `prisma7.config.ts`. `pnpm build` and `pnpm start:dev` run `prisma generate` into `src/generated/prisma` (gitignored); import `PrismaClient` from `./generated/prisma/client.js`. Inject `PrismaService` (in `src/main.ts`), never `new PrismaClient()`. After a schema change run `pnpm exec prisma migrate dev --name <change>`. Nothing applies migrations in the Docker image yet.
+Drizzle v1 on `pg` through `@nestjs/drizzle`; `drizzle-orm` and `drizzle-kit` stay pinned to the same exact rc (npm `latest` is 0.x, whose API and migration layout differ). Tables live in `src/db/schema.ts`. Inject the database with `@InjectDrizzle()`, typed `NodePgDatabase` from `drizzle-orm/node-postgres`. After a schema change run `pnpm exec drizzle-kit generate --name <change>`, read the SQL, and commit the `drizzle/<timestamp>_<change>/` folder; `pnpm exec drizzle-kit migrate` applies it. Nothing applies migrations in the Docker image yet.
 
 ## One-file layout
 
-All the code is in `src/main.ts`. `nest generate` (for example `nest g resource users`) writes new files under `src/` and registers them in `AppModule` there. It writes spec files once `@nestjs/testing` is in `package.json`. When `src/main.ts` gets long, move `AppModule` to `src/app.module.ts`: `nest generate` uses a `*.module.ts` file when there is one.
+All the code is in `src/main.ts`, apart from the tables in `src/db/schema.ts`. `nest generate` (for example `nest g resource users`) writes new files under `src/` and registers them in `AppModule` there. It writes spec files once `@nestjs/testing` is in `package.json`. When `src/main.ts` gets long, move `AppModule` to `src/app.module.ts`: `nest generate` uses a `*.module.ts` file when there is one.
 
 This project is ESM: relative imports end in `.js`, and `__dirname` doesn't exist (use `import.meta.dirname`).

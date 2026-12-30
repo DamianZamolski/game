@@ -2,9 +2,6 @@ packages:
   - api
   - shared
   - web
-allowBuilds:
-  "@prisma/engines": true
-  prisma: true
 overrides:
   # @nestjs/cli pins chokidar 5; @angular-devkit/core 22.3 asks ^6 but only calls FSWatcher, and nest never watches through it
   "@angular-devkit/core>chokidar:peer": ^5.0.0
