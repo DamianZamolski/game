@@ -10,6 +10,7 @@ COPY shared/package.json shared/
 RUN pnpm install --frozen-lockfile --filter web...
 COPY web web
 COPY shared shared
+COPY tsconfig.base.json ./
 ARG NEXT_PUBLIC_API_URL
 RUN pnpm --filter web... build
 

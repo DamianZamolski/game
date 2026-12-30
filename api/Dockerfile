@@ -10,6 +10,7 @@ COPY shared/package.json shared/
 RUN pnpm install --frozen-lockfile --filter api...
 COPY api api
 COPY shared shared
+COPY tsconfig.base.json ./
 RUN pnpm --filter api... build && pnpm deploy --filter api --prod --legacy /prod/api
 
 FROM base
