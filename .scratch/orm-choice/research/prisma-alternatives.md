@@ -15,7 +15,7 @@ Which current alternatives are worth using, how do they compare on the criteria 
 **Short answer: switch now to Drizzle ORM v1 (`drizzle-orm@rc`, pinned to an exact version) on `pg`, through Nest's first-party `@nestjs/drizzle`.**
 
 Why it fits this project:
-- It is the integration that Nest's docs and this repo's `nestjs-data` skill already document.
+- Nest ships a package for it (`@nestjs/drizzle`). Nest's docs also have a Prisma 7 chapter matching the current setup (driver adapter, ESM client, `prisma-client` generator), but "Prisma has no Nest-specific package": you write the `PrismaService` wrapper yourself. [direct] [Nest: Prisma](https://docs.nestjs.com/data/prisma.md) Both are documented, so this criterion is a small edge for Drizzle, not a gap for Prisma [interp].
 - There is no codegen step: types come from TypeScript table definitions. That removes `prisma generate` from `build` and `start:dev`, the gitignored generated client, and the Prisma `allowBuilds` entries.
 - A `jsonb` column takes a Zod-inferred type with `.$type<T>()`. `drizzle-orm/zod` accepts a Zod schema that overrides a column, so the Zod schemas in `shared/` can drive the match-state column.
 - It has row locks (`.for('update' | 'no key update' | 'share' | 'key share', { noWait | skipLocked })`), transactions with isolation levels and savepoints, and a parameterized `sql` escape hatch.
@@ -179,7 +179,7 @@ Evidence labels: **[direct]** means the source says or shows it. **[interp]** me
 | Build-time codegen | none | none (optional introspection) | none | none | yes | yes (commit output) |
 | Migrations | generated SQL, per-folder | hand-written TS | generated from entity↔DB diff | `@mikro-orm/migrations` [unverified detail] | Prisma Migrate | new `migration plan` / `db migrate` |
 | ESM | ESM-only | ESM-only | dual | ESM | ESM | ESM [interp] |
-| Nest | **first-party** `@nestjs/drizzle` 0.0.2 | none | **first-party** `@nestjs/typeorm` 12.0.4 | `@mikro-orm/nestjs` | own `PrismaService` (current code) | [unverified] |
+| Nest | **first-party** `@nestjs/drizzle` 0.0.2 | none | **first-party** `@nestjs/typeorm` 12.0.4 | `@mikro-orm/nestjs` documented, no package: own `PrismaService` ([Nest: Prisma](https://docs.nestjs.com/data/prisma.md)) | [unverified] |
 | jsonb ↔ Zod type | `.$type<z.infer<…>>()` + Zod override in `drizzle-orm/zod` | `JSONColumnType<z.infer<…>>` | property type | property type | 3rd-party generator | ArkType only (documented) |
 | `FOR UPDATE` | `.for('update', {skipLocked\|noWait})` | `.forUpdate().skipLocked()` | `setLock('pessimistic_write')` | `LockMode.PESSIMISTIC_WRITE` | raw SQL only | yes |
 | Optimistic | manual `WHERE version` | manual | `@VersionColumn` / `setLock('optimistic')` | `version: true` | manual `updateMany` (documented) | [unverified] |
@@ -193,7 +193,7 @@ Sources: §1–§3 above.
 **Decision criteria, in order:**
 1. Correct concurrent writes: row locks and transactions, with no raw-SQL detour. [inference: required by the per-move write pattern in `service-split.md`]
 2. A jsonb column typed from the Zod schemas in `shared/`.
-3. A first-party Nest integration that the repo's agent skill already covers.
+3. Nest support: a first-party package (Drizzle, TypeORM) beats a docs-only recipe (Prisma), though the gap is small.
 4. No build-time codegen step, and plain SQL migrations to review.
 5. ESM and TS 6 fit.
 6. Maintenance outlook.
@@ -253,7 +253,7 @@ Suggested shape [inference]:
 ## Sources
 
 **Kept**
-- NestJS: [Drizzle](https://docs.nestjs.com/data/drizzle.md), [TypeORM](https://docs.nestjs.com/data/typeorm.md). First-party integration facts.
+- NestJS: [Drizzle](https://docs.nestjs.com/data/drizzle.md), [TypeORM](https://docs.nestjs.com/data/typeorm.md), [Prisma](https://docs.nestjs.com/data/prisma.md). Integration facts.
 - Repo: `api/.agents/skills/nestjs-data/SKILL.md`, `references/data.md`, `api/AGENTS.md`, `api/package.json`, `api/src/main.ts`, `api/tsconfig.json`, `pnpm-workspace.yaml`, `.gitignore`, `compose.yaml`, `api/Dockerfile`, `shared/package.json`. Current state and the touch list.
 - Drizzle: [upgrade-v1](https://orm.drizzle.team/docs/upgrade-v1), [v0→v1 changes](https://orm.drizzle.team/docs/v0-v1-changes), [pg column types](https://orm.drizzle.team/docs/column-types/pg), [zod](https://orm.drizzle.team/docs/zod), [transactions](https://orm.drizzle.team/docs/transactions), [sql](https://orm.drizzle.team/docs/sql), [kit overview](https://orm.drizzle.team/docs/kit-overview), source [select.ts](https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/drizzle-orm/src/pg-core/query-builders/select.ts) / [select.types.ts](https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/drizzle-orm/src/pg-core/query-builders/select.types.ts).
 - Kysely: [v0.29.0 release](https://api.github.com/repos/kysely-org/kysely/releases/tags/v0.29.0), [migrations](https://kysely.dev/docs/migrations), [generating types](https://kysely.dev/docs/generating-types), [transactions](https://kysely.dev/docs/examples/transactions/simple-transaction), source [select-query-builder.ts](https://raw.githubusercontent.com/kysely-org/kysely/master/src/query-builder/select-query-builder.ts) / [column-type.ts](https://raw.githubusercontent.com/kysely-org/kysely/master/src/util/column-type.ts).
